@@ -244,7 +244,6 @@ if [[ "$installPrograms" =~ "docker" ]]; then
     echo "Add registry rules skipped .."
   fi
   if installContainers=$(whiptail --backtitle "Install - Ubuntu VM" --title "INSTALL CONTAINERS" --checklist "\nInstall these containers? (Spacebar to select)" 12 58 3 \
-    "portainer" "" OFF \
     "jenkins" "" OFF \
     3>&1 1>&2 2>&3); then
     echo -e "Install containers: $installContainers"
@@ -284,7 +283,6 @@ if [[ "$installPrograms" =~ "code-server" ]]; then
 fi
 
 # Constant variables for app installs
-PortainerComposeUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/Infrastructure/Portainer/Enterprise/compose.yaml"
 JenkinsDockerfileUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/Dockerfile"
 JenkinsComposeUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/compose.yaml"
 
@@ -393,16 +391,7 @@ if [[ $registries == 1 ]]; then
   - 'printf "{\n    \"insecure-registries\" : [ \"$insecReg\" ]\n}" | tee /etc/docker/daemon.json > /dev/null'
 EOF
 fi
-# Install Portainer
-if [[ "$installPrograms" =~ "docker" ]] && [[ "$installContainers" =~ "portainer" ]]; then
-  cat <<EOF >>$CLOUD_INIT_ABSOLUTE
-  # Install Portainer
-  - mkdir /home/$OS_USER/apps/portainer
-  - wget -nc --directory-prefix=/home/$OS_USER/apps/portainer $PortainerComposeUrl
-  - cd /home/$OS_USER/apps/portainer
-  - docker compose up -d
-EOF
-fi
+
 # Install Jenkins
 if [[ "$installPrograms" =~ "docker" ]] && [[ "$installContainers" =~ "jenkins" ]]; then
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
@@ -501,9 +490,6 @@ fi
 
 printf "\n${BL}## Script finished! Start the VM .. ##${CL}\n\n"
 
-if [[ "$installContainers" =~ "portainer" ]]; then
-  printf "Portainer will be available at: ${BL}https://$(echo "$OS_IPv4_CIDR" | awk -F'./' '{print $1}'):9443${CL}\n\n"
-fi
 if [[ "$installContainers" =~ "jenkins" ]]; then
   printf "Jenkins will be available at: ${BL}http://$(echo "$OS_IPv4_CIDR" | awk -F'./' '{print $1}'):8080${CL}\n\n"
 fi
