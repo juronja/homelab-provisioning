@@ -1,0 +1,29 @@
+name: doco-cd # Will be used for network auto naming and image names
+services:
+  app:
+    image: ghcr.io/kimdre/doco-cd:latest
+    container_name: doco-cd
+    pull_policy: always
+    restart: unless-stopped
+    healthcheck: # runs the image's built-in /healthcheck command
+      start_period: 15s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/data
+      - ./poll-config.yaml:/poll-config.yaml:ro
+      # - "/usr/bin/docker:/usr/bin/docker" # Access to binaries to run docker commands
+      # - "/usr/libexec/docker/cli-plugins/docker-compose:/usr/libexec/docker/cli-plugins/docker-compose" # Access to binaries to run docker compose commands
+    environment:
+      TZ: Europe/Ljubljana
+      GIT_ACCESS_TOKEN: ${GIT_ACCESS_TOKEN:-}
+      GIT_AUTH_DOMAINS: "${GIT_AUTH_DOMAINS:-- domains: [github.com]}"
+      POLL_CONFIG_FILE: /poll-config.yaml
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  data: # It will prepend the project name

@@ -1,0 +1,7 @@
+- url: https://github.com/juronja/icons-for-md.git
+  reference: dev
+  target: dev
+  interval: 3m
+# - url: https://github.com/juronja/dockerhost-internal.git
+#   reference: main
+#   interval: 3m
