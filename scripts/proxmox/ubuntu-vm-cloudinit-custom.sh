@@ -55,8 +55,8 @@ echo "Starting VM script .."
 
 # WHIPTAIL VM INPUTS
 if UBUNTU_RLS=$(whiptail --backtitle "Install - Ubuntu VM" --title "UBUNTU RELEASE" --radiolist "\nChoose the release to install. (Spacebar to select)\n" --cancel-button "Exit Script" 12 58 2 \
-  "noble" "24.04 LTS" ON \
-  "jammy" "22.04 LTS" OFF \
+  "resolute" "26.04 LTS (Resolute Raccoon)" ON \
+  "noble" "24.04 LTS (Noble Numbat)" OFF \
   3>&1 1>&2 2>&3); then
   echo -e "Release version: $UBUNTU_RLS"
 else
