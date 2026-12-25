@@ -1,0 +1,15 @@
+# Folders & Files
+
+# Editor directories
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Terraform
+.terraform*
+*.tfstate*
+*.tfvars
+
+# Custom files that must be backed up / copied when cloning repos!!
+*.env
+# telegraf.conf # there is currently no sensitive data inside
