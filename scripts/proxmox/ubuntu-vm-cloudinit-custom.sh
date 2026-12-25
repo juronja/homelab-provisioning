@@ -237,18 +237,34 @@ else
 fi
 
 if [[ "$installPrograms" =~ "docker" ]]; then
-  if insecReg=$(whiptail --backtitle "Install - Ubuntu VM" --inputbox "\nWrite comma seperated IP:PORT list to allow:" 10 58 "192.168.x.x:PORT" --title "ADD INSECURE REGISTRY RULES?" --cancel-button "Skip" 3>&1 1>&2 2>&3); then
+  if insecReg=$(whiptail --backtitle "Install - Ubuntu VM" --inputbox "\nWrite comma seperated IP:PORT list to allow (eg. Nexus):" 10 58 "192.168.x.x:PORT" --title "ADD INSECURE REGISTRY RULES?" --cancel-button "Skip" 3>&1 1>&2 2>&3); then
     registries=1
     echo "Added insecure registry rules: $insecReg"
   else
     echo "Add registry rules skipped .."
   fi
   if installContainers=$(whiptail --backtitle "Install - Ubuntu VM" --title "INSTALL CONTAINERS" --checklist "\nInstall these containers? (Spacebar to select)" 12 58 3 \
-    "jenkins" "" OFF \
+    "doco-cd" "" OFF \
+	"jenkins" "" OFF \
     3>&1 1>&2 2>&3); then
     echo -e "Install containers: $installContainers"
-  else
-    echo "Container install skipped .."
+	  if [[ "$installContainers" =~ "doco-cd" ]]; then
+	    while true; do
+		  if GIT_ACCESS_TOKEN=$(whiptail --backtitle "Install - Ubuntu VM" --passwordbox "\nGitHub PAT Token for doco-cd" 8 58 --title "GITHUB PAT TOKEN" --cancel-button "Exit Script" 3>&1 1>&2 2>&3); then
+		  if [[ -z $GIT_ACCESS_TOKEN ]]; then
+			whiptail --backtitle "Install - Ubuntu VM" --msgbox "Token cannot be empty" 8 58
+	  	  elif [[ "$GIT_ACCESS_TOKEN" == *" "* ]]; then
+			whiptail --backtitle "Install - Ubuntu VM" --msgbox "Token cannot contain spaces. Please try again." 8 58
+		  else
+			break # Token is valid, break out of the loop
+		  fi
+		  else
+		    exit_script
+		  fi
+	    done
+	  fi
+    else
+      echo "Container install skipped .."
   fi
 fi
 
@@ -283,6 +299,7 @@ if [[ "$installPrograms" =~ "code-server" ]]; then
 fi
 
 # Constant variables for app installs
+DocoCdComposeUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning/refs/heads/main/docker/doco-cd/compose.yml"
 JenkinsDockerfileUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/Dockerfile"
 JenkinsComposeUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/compose.yaml"
 
@@ -389,6 +406,18 @@ if [[ $registries == 1 ]]; then
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
   # Add insecure registries
   - 'printf "{\n    \"insecure-registries\" : [ \"$insecReg\" ]\n}" | tee /etc/docker/daemon.json > /dev/null'
+EOF
+fi
+
+# Install Doco-CD
+if [[ "$installPrograms" =~ "docker" ]] && [[ "$installContainers" =~ "doco-cd" ]]; then
+  cat <<EOF >>$CLOUD_INIT_ABSOLUTE
+  # Install Doco-CD
+  - mkdir /home/$OS_USER/apps/doco-cd
+  - wget -nc --directory-prefix=/home/$OS_USER/apps/doco-cd $DocoCdComposeUrl
+  - cd /home/$OS_USER/apps/doco-cd
+  - echo "GIT_ACCESS_TOKEN=$GIT_ACCESS_TOKEN" > .env
+  - docker compose up -d
 EOF
 fi
 
