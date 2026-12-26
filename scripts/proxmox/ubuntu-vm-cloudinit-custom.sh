@@ -482,8 +482,8 @@ if [[ "$installPrograms" =~ "cifs-utils" ]]; then
   sed -i 's/#- cifs-utils/- cifs-utils/' $CLOUD_INIT_ABSOLUTE
 fi
 
-# FIX: Use absolute path for cloud-init attachment instead of relative path
-qm set $NEXTID --cicustom "user=local:$CLOUD_INIT_ABSOLUTE"
+# Use a custom cloud-init config file for the VM
+qm set $NEXTID --cicustom "user=$CLOUD_INIT_PVE_PATH"
 
 # Configure Cluster level firewall rules if not enabled
 if [[ $CLUSTER_FW_ENABLED != 1 ]]; then
