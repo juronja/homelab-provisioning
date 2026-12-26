@@ -332,9 +332,9 @@ qm set $NEXTID --scsi0 local-lvm:vm-$NEXTID-disk-0,discard=on,ssd=1 --ide2 local
 # Resize the disk
 qm disk resize $NEXTID scsi0 "${DISK_SIZE}G" && qm set $NEXTID --boot order=scsi0
 
-# Configure Cloudinit datails
-rm $CLOUD_INIT_ABSOLUTE
-touch $CLOUD_INIT_ABSOLUTE
+# Configure Cloudinit details - FIX: Use absolute path and suppress rm errors
+rm -f "$CLOUD_INIT_ABSOLUTE" 2>/dev/null || true
+touch "$CLOUD_INIT_ABSOLUTE"
 
 cat <<EOF >>$CLOUD_INIT_ABSOLUTE
 #cloud-config
@@ -482,7 +482,8 @@ if [[ "$installPrograms" =~ "cifs-utils" ]]; then
   sed -i 's/#- cifs-utils/- cifs-utils/' $CLOUD_INIT_ABSOLUTE
 fi
 
-qm set $NEXTID --cicustom "user=local:$CLOUD_INIT_PVE_PATH"
+# FIX: Use absolute path for cloud-init attachment instead of relative path
+qm set $NEXTID --cicustom "user=local:$CLOUD_INIT_ABSOLUTE"
 
 # Configure Cluster level firewall rules if not enabled
 if [[ $CLUSTER_FW_ENABLED != 1 ]]; then
