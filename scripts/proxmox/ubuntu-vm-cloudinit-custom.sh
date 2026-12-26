@@ -300,6 +300,7 @@ fi
 
 # Constant variables for app installs
 DocoCdComposeUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning/refs/heads/main/docker/doco-cd/compose.yml"
+DocoCdPollConfigUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning/refs/heads/main/docker/doco-cd/poll-config.yml"
 JenkinsDockerfileUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/Dockerfile"
 JenkinsComposeUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/compose.yaml"
 
@@ -414,7 +415,7 @@ if [[ "$installPrograms" =~ "docker" ]] && [[ "$installContainers" =~ "doco-cd" 
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
   # Install Doco-CD
   - mkdir /home/$OS_USER/apps/doco-cd
-  - wget -nc --directory-prefix=/home/$OS_USER/apps/doco-cd $DocoCdComposeUrl
+  - wget -nc --directory-prefix=/home/$OS_USER/apps/doco-cd "$DocoCdComposeUrl" "$DocoCdPollConfigUrl"
   - cd /home/$OS_USER/apps/doco-cd
   - echo "GIT_ACCESS_TOKEN=$GIT_ACCESS_TOKEN" > .env
   - docker compose up -d
