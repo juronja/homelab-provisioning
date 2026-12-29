@@ -514,7 +514,6 @@ if [[ "$installPrograms" =~ "ghrunner" ]]; then
 EOF
 
 #   - sudo ./svc.sh install
-
 #   - sudo ./svc.sh start
 
 fi
