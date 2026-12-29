@@ -242,6 +242,7 @@ if [[ "$installPrograms" =~ "docker" ]]; then
     registries=1
     echo "Added insecure registry rules: $insecReg"
   else
+	registries=0
     echo "Add registry rules skipped .."
   fi
   if installContainers=$(whiptail --backtitle "Install - Ubuntu VM" --title "INSTALL CONTAINERS" --checklist "\nInstall these containers? (Spacebar to select)" 12 58 3 \
