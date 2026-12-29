@@ -242,7 +242,6 @@ if [[ "$installPrograms" =~ "docker" ]]; then
     registries=1
     echo "Added insecure registry rules: $insecReg"
   else
-	registries=0
     echo "Add registry rules skipped .."
   fi
   if installContainers=$(whiptail --backtitle "Install - Ubuntu VM" --title "INSTALL CONTAINERS" --checklist "\nInstall these containers? (Spacebar to select)" 12 58 3 \
@@ -414,13 +413,13 @@ EOF
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
   # Append user to docker group
   - usermod -aG docker $OS_USER
-  # Create the daemon.json for insecure (http) logins configs if needed for Nexus
-  - cd /etc/docker/ && touch daemon.json
 EOF
 fi
 # Add insecure registries
 if [[ $registries == 1 ]]; then
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
+  # Create the daemon.json for insecure (http) logins configs if needed for Nexus
+  - cd /etc/docker/ && touch daemon.json
   # Add insecure registries
   - 'printf "{\n    \"insecure-registries\" : [ \"$insecReg\" ]\n}" | tee /etc/docker/daemon.json > /dev/null'
 EOF
