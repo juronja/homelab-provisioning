@@ -318,7 +318,6 @@ DocoCdComposeUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning
 DocoCdPollConfigUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning/refs/heads/main/docker/doco-cd/poll-config.yml"
 JenkinsDockerfileUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/Dockerfile"
 JenkinsComposeUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/compose.yaml"
-RUNNER_VERSION=$(curl -s https://api.github.com/repos/actions/runner/releases/latest | grep -oE '"tag_name": "v[^"]+"' | head -n1 | sed -E 's/.*"v([^"]+)".*/\1/')
 
 # Proxmox variables
 RAM=$(($RAM_COUNT * 1024))
@@ -501,14 +500,16 @@ fi
 
 # Install GitHub Runner
 if [[ "$installPrograms" =~ "ghrunner" ]]; then
+  RUNNER_VERSION=$(curl -fsSL https://api.github.com/repos/actions/runner/releases/latest | jq -re '.tag_name | ltrimstr("v")')
+  EXPECTED_SHA=$(curl -fsSL https://api.github.com/repos/actions/runner/releases/latest | jq -re ".assets[] | select(.name | contains(\"linux-x64-${RUNNER_VERSION}\")) | .digest | ltrimstr(\"sha256:\")")
+
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
   # Install GitHub Actions Runner
   - mkdir /home/$OS_USER/apps/actions-runner
   - cd /home/$OS_USER/apps/actions-runner
-  - curl -L -s -o "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
-  - curl -fsSL "https://api.github.com/repos/actions/runner/releases/latest" | grep -oE '"browser_download_url"[[:space:]]*:[[:space:]]*"[^"]*linux-x64[^"]*"' | head -1 | cut -d'"' -f4 | xargs -I {} curl -fsSL -o "actions-runner-linux-x64-latest.tar.gz" "{}"
-  - shasum -a 256 -c <(curl -fsSL "https://api.github.com/repos/actions/runner/releases/latest" | grep -A1 '"browser_download_url"' | head -1 | cut -d'"' -f4 | xargs -I {} curl -fsSL "{}" | sha256sum)
-  - tar xzf ./actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz
+  - curl -fOL https://github.com/actions/runner/releases/download/v$RUNNER_VERSION/actions-runner-linux-x64-$RUNNER_VERSION.tar.gz
+  - echo "sha256:$EXPECTED_SHA  actions-runner-linux-x64-$RUNNER_VERSION.tar.gz" | shasum -a 256 -c
+  - tar xzf ./actions-runner-linux-x64-$RUNNER_VERSION.tar.gz
   - ./config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN
 EOF
 
