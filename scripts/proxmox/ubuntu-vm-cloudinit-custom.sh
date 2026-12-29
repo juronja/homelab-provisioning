@@ -501,7 +501,7 @@ fi
 # Install GitHub Runner
 if [[ "$installPrograms" =~ "ghrunner" ]]; then
   RUNNER_VERSION=$(python3 -c "import urllib.request,json; print(json.loads(urllib.request.urlopen('https://api.github.com/repos/actions/runner/releases/latest').read())['tag_name'][1:])")
-  EXPECTED_SHA=$(python3 -c "import urllib.request,json; data=json.loads(urllib.request.urlopen('https://api.github.com/repos/actions/runner/releases/latest').read()); print([a['digest'][8:] for a in data['assets'] if 'linux-x64-${RUNNER_VERSION}' in a['name']][0])")
+  EXPECTED_SHA=$(python3 -c "import urllib.request,json; data=json.loads(urllib.request.urlopen('https://api.github.com/repos/actions/runner/releases/latest').read()); print([a['digest'][7:] for a in data['assets'] if 'linux-x64-${RUNNER_VERSION}' in a['name']][0])")
 	
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
   # Install GitHub Actions Runner
@@ -512,11 +512,9 @@ if [[ "$installPrograms" =~ "ghrunner" ]]; then
   - runuser -u $OS_USER -- bash -c 'echo "$EXPECTED_SHA  actions-runner-linux-x64-$RUNNER_VERSION.tar.gz" | shasum -a 256 -c'
   - runuser -u $OS_USER -- bash -c 'tar xzf ./actions-runner-linux-x64-$RUNNER_VERSION.tar.gz'
   - runuser -u $OS_USER -- bash -c './config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN'
+  - runuser -u $OS_USER -- bash -c './svc.sh install'
+  - runuser -u $OS_USER -- bash -c './svc.sh start'
 EOF
-
-#   - ./svc.sh install
-#   - ./svc.sh start
-
 fi
 
 # Use a custom cloud-init config file for the VM
