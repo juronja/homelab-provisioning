@@ -506,15 +506,16 @@ if [[ "$installPrograms" =~ "ghrunner" ]]; then
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
   # Install GitHub Actions Runner
   - mkdir /home/$OS_USER/apps/actions-runner
+  - chown -R $OS_USER:$OS_USER /home/$OS_USER/apps/actions-runner
   - cd /home/$OS_USER/apps/actions-runner
-  - curl -fOL https://github.com/actions/runner/releases/download/v$RUNNER_VERSION/actions-runner-linux-x64-$RUNNER_VERSION.tar.gz
-  - echo "$EXPECTED_SHA  actions-runner-linux-x64-$RUNNER_VERSION.tar.gz" | shasum -a 256 -c
-  - tar xzf ./actions-runner-linux-x64-$RUNNER_VERSION.tar.gz
-  - ./config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN
+  - runuser -u $OS_USER -- bash -c 'curl -fOL https://github.com/actions/runner/releases/download/v$RUNNER_VERSION/actions-runner-linux-x64-$RUNNER_VERSION.tar.gz'
+  - runuser -u $OS_USER -- bash -c 'echo "$EXPECTED_SHA  actions-runner-linux-x64-$RUNNER_VERSION.tar.gz" | shasum -a 256 -c'
+  - runuser -u $OS_USER -- bash -c 'tar xzf ./actions-runner-linux-x64-$RUNNER_VERSION.tar.gz'
+  - runuser -u $OS_USER -- bash -c './config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN'
 EOF
 
-#   - sudo ./svc.sh install
-#   - sudo ./svc.sh start
+#   - ./svc.sh install
+#   - ./svc.sh start
 
 fi
 
