@@ -224,12 +224,13 @@ else
 fi
 
 # Install additional programs
-if installPrograms=$(whiptail --backtitle "Install - Ubuntu VM" --title "INSTALL PROGRAMS" --checklist "\nInstall these programs? (Spacebar to select)" 12 58 5 \
+if installPrograms=$(whiptail --backtitle "Install - Ubuntu VM" --title "INSTALL PROGRAMS" --checklist "\nInstall these programs? (Spacebar to select)" 12 58 6 \
   "docker" "" OFF \
   "prometheus-node-exporter" "" OFF \
   "code-server" "" OFF \
   "ansible" "" OFF \
   "cifs-utils" "" OFF \
+  "ghrunner" "" OFF \
   3>&1 1>&2 2>&3); then
   echo -e "Install programs: $installPrograms"
 else
@@ -268,6 +269,20 @@ if [[ "$installPrograms" =~ "docker" ]]; then
   fi
 fi
 
+if [[ "$installPrograms" =~ "ghrunner" ]]; then
+  while true; do
+    if RUNNER_REGISTRATION_TOKEN=$(whiptail --backtitle "Install - Ubuntu VM" --inputbox "\nRunner registration token" 8 58 --title "RUNNER REGISTRATION" --cancel-button "Exit Script" 3>&1 1>&2 2>&3); then
+      if [[ -z $RUNNER_REGISTRATION_TOKEN ]]; then
+        whiptail --backtitle "Install - Ubuntu VM" --msgbox "Token cannot be empty" 8 58
+      else
+        break # Token is not empty, break out of the loop
+      fi
+    else
+      exit_script
+    fi
+  done
+fi
+
 if [[ "$installPrograms" =~ "code-server" ]]; then
   while true; do
     if NAS_USERNAME=$(whiptail --backtitle "Install - Ubuntu VM" --inputbox "\nSMB username for mounting GitRepos" 8 58 --title "MOUNT SMB GITREPOS" --cancel-button "Exit Script" 3>&1 1>&2 2>&3); then
@@ -303,6 +318,7 @@ DocoCdComposeUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning
 DocoCdPollConfigUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning/refs/heads/main/docker/doco-cd/poll-config.yml"
 JenkinsDockerfileUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/Dockerfile"
 JenkinsComposeUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/compose.yaml"
+RUNNER_VERSION=$(curl -s https://api.github.com/repos/actions/runner/releases/latest | grep -oE '"tag_name": "v[^"]+"' | head -n1 | sed -E 's/.*"v([^"]+)".*/\1/')
 
 # Proxmox variables
 RAM=$(($RAM_COUNT * 1024))
@@ -481,6 +497,24 @@ fi
 # Install Cifs Utils
 if [[ "$installPrograms" =~ "cifs-utils" ]]; then
   sed -i 's/#- cifs-utils/- cifs-utils/' $CLOUD_INIT_ABSOLUTE
+fi
+
+# Install GitHub Runner
+if [[ "$installPrograms" =~ "ghrunner" ]]; then
+  cat <<EOF >>$CLOUD_INIT_ABSOLUTE
+  # Install GitHub Actions Runner
+  - mkdir /home/$OS_USER/apps/actions-runner
+  - cd /home/$OS_USER/apps/actions-runner
+  - curl -L -o "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
+  - RELEASE_JSON=$(curl -fsSL "https://api.github.com/repos/actions/runner/releases/tags/v${RUNNER_VERSION}")
+  - printf '%s' "$RELEASE_JSON" | grep -oE '"(name|digest)"[[:space:]]*:[[:space:]]*"[^"]+"' | awk -v f="actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" '$0 ~ "\"" f "\"" { hit=1; next } hit && /"digest"/ { gsub(/^.*"digest"[[:space:]]*:[[:space:]]*"sha256:|"$/, ""); printf "%s  %s\n", $0, f; exit }' | shasum -a 256 -c
+  - tar xzf ./actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz
+  - ./config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN
+EOF
+
+#   - sudo ./svc.sh install
+#   - sudo ./svc.sh start
+
 fi
 
 # Use a custom cloud-init config file for the VM
