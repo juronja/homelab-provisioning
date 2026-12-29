@@ -507,9 +507,9 @@ if [[ "$installPrograms" =~ "ghrunner" ]]; then
   # Install GitHub Actions Runner
   - mkdir /home/$OS_USER/apps/actions-runner
   - cd /home/$OS_USER/apps/actions-runner
-  - curl -fOL https://github.com/actions/runner/releases/download/v$RUNNER_VERSION/actions-runner-linux-x64-$RUNNER_VERSION.tar.gz
-  - echo "sha256:$EXPECTED_SHA  actions-runner-linux-x64-$RUNNER_VERSION.tar.gz" | shasum -a 256 -c
-  - tar xzf ./actions-runner-linux-x64-$RUNNER_VERSION.tar.gz
+  - curl -fOL https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz
+  - echo "${EXPECTED_SHA}  actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" | shasum -a 256 -c
+  - tar xzf ./actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz
   - ./config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN
 EOF
 
