@@ -512,8 +512,8 @@ if [[ "$installPrograms" =~ "ghrunner" ]]; then
   - runuser -u $OS_USER -- bash -c 'echo "$EXPECTED_SHA  actions-runner-linux-x64-$RUNNER_VERSION.tar.gz" | shasum -a 256 -c'
   - runuser -u $OS_USER -- bash -c 'tar xzf ./actions-runner-linux-x64-$RUNNER_VERSION.tar.gz'
   - runuser -u $OS_USER -- bash -c './config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN'
-  - runuser -u $OS_USER -- bash -c './svc.sh install'
-  - runuser -u $OS_USER -- bash -c './svc.sh start'
+  - ./svc.sh install
+  - ./svc.sh start
 EOF
 fi
 
