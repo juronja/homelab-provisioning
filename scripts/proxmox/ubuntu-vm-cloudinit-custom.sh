@@ -271,7 +271,7 @@ fi
 
 if [[ "$installPrograms" =~ "ghrunner" ]]; then
   while true; do
-    if RUNNER_REGISTRATION_TOKEN=$(whiptail --backtitle "Install - Ubuntu VM" --inputbox "\nRunner registration token" 8 58 --title "RUNNER REGISTRATION" --cancel-button "Exit Script" 3>&1 1>&2 2>&3); then
+    if RUNNER_REGISTRATION_TOKEN=$(whiptail --backtitle "Install - Ubuntu VM" --passwordbox "\nRunner registration token" 8 58 --title "RUNNER REGISTRATION" --cancel-button "Exit Script" 3>&1 1>&2 2>&3); then
       if [[ -z $RUNNER_REGISTRATION_TOKEN ]]; then
         whiptail --backtitle "Install - Ubuntu VM" --msgbox "Token cannot be empty" 8 58
       else
@@ -505,9 +505,9 @@ if [[ "$installPrograms" =~ "ghrunner" ]]; then
   # Install GitHub Actions Runner
   - mkdir /home/$OS_USER/apps/actions-runner
   - cd /home/$OS_USER/apps/actions-runner
-  - curl -L -o "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
-  - RELEASE_JSON=$(curl -fsSL "https://api.github.com/repos/actions/runner/releases/tags/v${RUNNER_VERSION}")
-  - printf '%s' "$RELEASE_JSON" | grep -oE '"(name|digest)"[[:space:]]*:[[:space:]]*"[^"]+"' | awk -v f="actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" '$0 ~ "\"" f "\"" { hit=1; next } hit && /"digest"/ { gsub(/^.*"digest"[[:space:]]*:[[:space:]]*"sha256:|"$/, ""); printf "%s  %s\n", $0, f; exit }' | shasum -a 256 -c
+  - curl -L -s -o "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
+  - curl -fsSL -s "https://api.github.com/repos/actions/runner/releases/latest" | grep -oE '"browser_download_url"[[:space:]]*:[[:space:]]*"[^"]*linux-x64[^"]*"' | head -1 | cut -d'"' -f4 | xargs -I {} curl -fsSL -s -o "actions-runner-linux-x64-latest.tar.gz" "{}"
+  - shasum -a 256 -c <(curl -fsSL -s "https://api.github.com/repos/actions/runner/releases/latest" | grep -A1 '"browser_download_url"' | head -1 | cut -d'"' -f4 | xargs -I {} curl -fsSL -s "{}" | sha256sum)
   - tar xzf ./actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz
   - ./config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN
 EOF
