@@ -506,8 +506,8 @@ if [[ "$installPrograms" =~ "ghrunner" ]]; then
   - mkdir /home/$OS_USER/apps/actions-runner
   - cd /home/$OS_USER/apps/actions-runner
   - curl -L -s -o "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
-  - curl -fsSL -s "https://api.github.com/repos/actions/runner/releases/latest" | grep -oE '"browser_download_url"[[:space:]]*:[[:space:]]*"[^"]*linux-x64[^"]*"' | head -1 | cut -d'"' -f4 | xargs -I {} curl -fsSL -s -o "actions-runner-linux-x64-latest.tar.gz" "{}"
-  - shasum -a 256 -c <(curl -fsSL -s "https://api.github.com/repos/actions/runner/releases/latest" | grep -A1 '"browser_download_url"' | head -1 | cut -d'"' -f4 | xargs -I {} curl -fsSL -s "{}" | sha256sum)
+  - curl -fsSL "https://api.github.com/repos/actions/runner/releases/latest" | grep -oE '"browser_download_url"[[:space:]]*:[[:space:]]*"[^"]*linux-x64[^"]*"' | head -1 | cut -d'"' -f4 | xargs -I {} curl -fsSL -o "actions-runner-linux-x64-latest.tar.gz" "{}"
+  - shasum -a 256 -c <(curl -fsSL "https://api.github.com/repos/actions/runner/releases/latest" | grep -A1 '"browser_download_url"' | head -1 | cut -d'"' -f4 | xargs -I {} curl -fsSL "{}" | sha256sum)
   - tar xzf ./actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz
   - ./config.sh --unattended --url https://github.com/homelabtales --name $VM_NAME --token $RUNNER_REGISTRATION_TOKEN
 EOF
