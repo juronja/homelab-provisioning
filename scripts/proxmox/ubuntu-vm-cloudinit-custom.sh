@@ -318,8 +318,6 @@ DocoCdComposeUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning
 DocoCdPollConfigUrl="https://raw.githubusercontent.com/juronja/homelab-provisioning/refs/heads/main/docker/doco-cd/poll-config.yml"
 JenkinsDockerfileUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/Dockerfile"
 JenkinsComposeUrl="https://raw.githubusercontent.com/juronja/homelab-configs/refs/heads/main/CI-CD/Jenkins/compose.yaml"
-RUNNER_VERSION=$(curl -fsSL https://api.github.com/repos/actions/runner/releases/latest | jq -re '.tag_name | ltrimstr("v")')
-EXPECTED_SHA=$(curl -fsSL https://api.github.com/repos/actions/runner/releases/latest | jq -re ".assets[] | select(.name | contains(\"linux-x64-${RUNNER_VERSION}\")) | .digest | ltrimstr(\"sha256:\")")
 
 # Proxmox variables
 RAM=$(($RAM_COUNT * 1024))
@@ -502,6 +500,9 @@ fi
 
 # Install GitHub Runner
 if [[ "$installPrograms" =~ "ghrunner" ]]; then
+  RUNNER_VERSION=$(python3 -c "import urllib.request,json; print(json.loads(urllib.request.urlopen('https://api.github.com/repos/actions/runner/releases/latest').read())['tag_name'][1:])")
+  EXPECTED_SHA=$(python3 -c "import urllib.request,json; data=json.loads(urllib.request.urlopen('https://api.github.com/repos/actions/runner/releases/latest').read()); print([a['digest'][8:] for a in data['assets'] if 'linux-x64-${RUNNER_VERSION}' in a['name']][0])")
+	
   cat <<EOF >>$CLOUD_INIT_ABSOLUTE
   # Install GitHub Actions Runner
   - mkdir /home/$OS_USER/apps/actions-runner
